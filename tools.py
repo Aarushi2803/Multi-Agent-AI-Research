@@ -23,8 +23,8 @@ def web_search(query: str) -> str:
 
        for r in results['results']:
           output.append(
-               f"Title: {r['title']}\n",
-               f"URL: {r['url']}\n",
+               f"Title: {r['title']}\n"
+               f"URL: {r['url']}\n"
                f"Snippet: {r['content'][:300]}\n"
           )
 
@@ -53,5 +53,3 @@ def scrape_url(url: str) -> str:
         return soup.get_text(separator=" ",strip=True)[:3000]
     except Exception as e:
         return f"Could not scrape URL: {str(e)}"
-
-# print(scrape_url.invoke("https://github.com/AkarshVyas/Generative-AI-video3-/blob/main/Agents.py"))

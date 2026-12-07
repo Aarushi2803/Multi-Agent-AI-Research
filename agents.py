@@ -1,75 +1,194 @@
+
 from langchain.agents import create_agent
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+
 from tools import web_search, scrape_url
+
 from dotenv import load_dotenv
+import os
+
 
 load_dotenv()
 
-llm = ChatGroq(model  = "llama-3.1-8b-instant")
+
+# =====================================================
+# LLM INITIALIZATION
+# =====================================================
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+
+if not GROQ_API_KEY:
+    raise ValueError(
+        "GROQ_API_KEY is missing. Add it to your .env file."
+    )
+
+llm = ChatGroq(
+    model="openai/gpt-oss-120b",
+    temperature=0.2,
+    api_key=GROQ_API_KEY
+)
 
 
-# 1st agent
+# =====================================================
+# SEARCH AGENT
+# =====================================================
+
 def build_search_agent():
+
     return create_agent(
-        model = llm,
-        tools = [web_search]
+        model=llm,
+        tools=[web_search],
+        system_prompt="""
+        You are an expert web research agent.
+
+        Your responsibilities:
+        1. Search for reliable and relevant information.
+        2. Prefer recent and authoritative sources.
+        3. Include source titles and URLs.
+        4. Summarize important findings.
+        5. Never invent sources or URLs.
+
+        Return organized research findings.
+        """
     )
 
 
-# 2nd agent 
+# =====================================================
+# READER AGENT
+# =====================================================
+
 def build_reader_agent():
+
     return create_agent(
-         model = llm,
-         tools = [scrape_url]
+        model=llm,
+        tools=[scrape_url],
+        system_prompt="""
+        You are an expert web research reader.
+
+        Your responsibilities:
+        1. Read the supplied research URLs.
+        2. Extract relevant information.
+        3. Identify important facts and findings.
+        4. Avoid irrelevant website content.
+        5. Never invent information.
+
+        Return a structured summary of the sources.
+        """
     )
 
-# writer chain
+
+# =====================================================
+# WRITER CHAIN
+# =====================================================
 
 writer_prompt = ChatPromptTemplate.from_messages([
-        ("system", "You are an expert research writer. Write clear, structured and insightful reports."),
-        ("human", """Write a detailed research report on the topic below.
 
-    Topic: {topic}
+    (
+        "system",
+        """
+        You are an expert research writer.
 
-    Research Gathered:
-    {research}
+        Write clear, structured, factual and insightful reports.
 
-    Structure the report as:
-    - Introduction
-    - Key Findings (minimum 3 well-explained points)
-    - Conclusion
-    - Sources (list all URLs found in the research)
+        Use only the research information provided.
+        Distinguish established facts from uncertain claims.
+        Do not invent statistics, quotations or references.
+        """
+    ),
 
-    Be detailed, factual and professional."""),
+    (
+        "human",
+        """
+        Write a detailed research report on the following topic.
+
+        Topic: {topic}
+
+        Research Gathered:
+        {research}
+
+        Follow this structure:
+
+        1. Introduction
+        2. Background
+        3. Key Findings
+           - Explain at least three important findings.
+        4. Analysis
+        5. Conclusion
+        6. Sources
+
+        Include source URLs from the provided research.
+
+        Maintain professional formatting.
+        """
+    )
+
 ])
 
 
-writer_chain = writer_prompt | llm | StrOutputParser()
+writer_chain = (
+    writer_prompt
+    | llm
+    | StrOutputParser()
+)
 
-# critic chain
+
+# =====================================================
+# CRITIC CHAIN
+# =====================================================
+
 critic_prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are a sharp and constructive research critic. Be honest and specific."),
-    ("human", """Review the research report below and evaluate it strictly.
 
-Report:
-{report}
+    (
+        "system",
+        """
+        You are a strict and constructive research critic.
 
-Respond in this exact format:
+        Evaluate research reports based on:
 
-Score: X/10
+        - Accuracy
+        - Relevance
+        - Depth of research
+        - Logical structure
+        - Clarity
+        - Source quality
 
-Strengths:
-- ...
-- ...
+        Be honest and specific.
+        Do not assume unsupported claims are correct.
+        """
+    ),
 
-Areas to Improve:
-- ...
-- ...
+    (
+        "human",
+        """
+        Review the following research report.
 
-One line verdict:
-..."""),
-]) 
+        Report:
+        {report}
 
-critic_chain = critic_prompt | llm | StrOutputParser()
+        Respond in this format:
+
+        Score: X/10
+
+        Strengths:
+        - Point 1
+        - Point 2
+
+        Areas to Improve:
+        - Point 1
+        - Point 2
+
+        One Line Verdict:
+        Your overall evaluation.
+        """
+    )
+
+])
+
+
+critic_chain = (
+    critic_prompt
+    | llm
+    | StrOutputParser()
+)
