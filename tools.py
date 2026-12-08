@@ -5,16 +5,25 @@ from tavily import TavilyClient
 import os
 from dotenv import load_dotenv
 from rich import print
-
+import streamlit as st 
 load_dotenv()
 
 # we will Initialize Tavily
-tavily = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
+TAVILY_API_KEY = (
+    os.getenv("TAVILY_API_KEY")
+    or st.secrets.get("TAVILY_API_KEY")
+)
+
+if not TAVILY_API_KEY:
+    raise ValueError(
+        "TAVILY_API_KEY is missing. "
+        "Add it to Streamlit Cloud Secrets or your local .env file."
+    )
 
 @tool
 def web_search(query: str) -> str:
        """Search the web for recent and reliable information on a topic . Returns Titles , URLs and snippets."""
-       results = tavily.search(
+       results = TAVILY_API_KEY.search(
            query = query,
            max_results=5
         )
