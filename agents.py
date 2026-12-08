@@ -1,9 +1,7 @@
-
 from langchain.agents import create_agent
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-
 from tools import web_search, scrape_url
 
 from dotenv import load_dotenv
@@ -47,7 +45,14 @@ def build_search_agent():
         tools=[web_search],
         system_prompt="""
         You are an expert web research agent.
+     
+        You have access to exactly one tool:
+        web_search(query: str)
 
+        When you need web information, call the web_search tool.
+        Do not call a tool named search or any other unavailable tool.
+
+        
         Your responsibilities:
         1. Search for reliable and relevant information.
         2. Prefer recent and authoritative sources.

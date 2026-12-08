@@ -28,6 +28,7 @@ tavily_client = TavilyClient(
 @tool
 def web_search(query: str) -> str:
        """Search the web for recent and reliable information on a topic . Returns Titles , URLs and snippets."""
+
        results = tavily_client.search(
            query = query,
            max_results=5
@@ -52,7 +53,7 @@ def scrape_url(url: str) -> str:
         resp = requests.get(
                 url,
                 timeout=8,
-                headers = {"User-Agent": "Mozilla/5.0"}
+                headers = {"User-Agent":2 "Mozilla/5.0"}
         ) 
         resp.raise_for_status()
 
