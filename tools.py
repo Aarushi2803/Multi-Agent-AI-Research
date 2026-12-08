@@ -20,10 +20,15 @@ if not TAVILY_API_KEY:
         "Add it to Streamlit Cloud Secrets or your local .env file."
     )
 
+# Create actual Tavily client
+tavily_client = TavilyClient(
+    api_key=TAVILY_API_KEY
+)
+
 @tool
 def web_search(query: str) -> str:
        """Search the web for recent and reliable information on a topic . Returns Titles , URLs and snippets."""
-       results = TAVILY_API_KEY.search(
+       results = tavily_client.search(
            query = query,
            max_results=5
         )
