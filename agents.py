@@ -17,10 +17,12 @@ load_dotenv()
 # LLM INITIALIZATION
 # =====================================================
 
-GROQ_API_KEY = (
-    os.getenv("GROQ_API_KEY")
-    or st.secrets.get("GROQ_API_KEY")
-)
+try:
+    cloud_key = st.secrets.get("GROQ_API_KEY")
+except Exception:
+    cloud_key = None
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY") or cloud_key
 
 if not GROQ_API_KEY:
     raise ValueError(
