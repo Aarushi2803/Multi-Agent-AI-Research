@@ -1,4 +1,4 @@
-from agents import build_search_agent, writer_chain, critic_chain
+from agents import build_search_agent,build_reader_agent, writer_chain, critic_chain
 import re
 from tools import scrape_url
 
@@ -24,35 +24,38 @@ def run_research_pipeline(topic: str)->dict:
     print("Step 2 - Reader agent is scrapping top resources...")
     print("="*50) 
 
-    # reader_agent = build_reader_agent()
-    # reader_result = reader_agent.invoke({
-    #     "messages": [("user",
-    #         f"Based on the following search results about '{topic}', "
-    #         f"pick the most relevant URL and scrape it for deeper content.\n\n"
-    #         f"Search Results:\n{state['search_results'][:800]}"
-    #         )]
-    # })
+    reader_agent = build_reader_agent()
+    reader_result = reader_agent.invoke({
+        "messages": [("user",
+            f"Based on the following search results about '{topic}', "
+            f"pick the most relevant URL and scrape it for deeper content.\n\n"
+            f"Search Results:\n{state['search_results'][:800]}"
+            )]
+    })
+    state["scraped_content"] = reader_result["messages"][-1].content
+    print("\nScraping completed.")
+    print("\nScraped Content:\n", state["scraped_content"][:1000])
 
 
     #  Extract URLs from search results
-    urls = re.findall(r'https?://[^\s]+',state["search_results"])
+    # urls = re.findall(r'https?://[^\s]+',state["search_results"])
 
-    print("Found URLs:", urls)
+    # print("Found URLs:", urls)
 
-    if len(urls)>0:
+    # if len(urls)>0:
 
-        print("\nStarting scrape...")
+    #     print("\nStarting scrape...")
 
-        state["scraped_content"] = scrape_url.invoke({
-         "url": urls[0]
-        })
-        print("\nScraping completed.")
+    #     state["scraped_content"] = scrape_url.invoke({
+    #      "url": urls[0]
+    #     })
+    #     print("\nScraping completed.")
 
-    else:
-        print("\nNo URLs found.")
-        state["scraped_content"] = "No URL found."
+    # else:
+    #     print("\nNo URLs found.")
+    #     state["scraped_content"] = "No URL found."
 
-    print("\nscraped content\n",state['scraped_content'][:1000])  
+    # print("\nscraped content\n",state['scraped_content'][:1000])  
 
    # STEP 3 : REPORT WRITING
     print("\n"+" ="*50)
