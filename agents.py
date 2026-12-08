@@ -8,7 +8,7 @@ from tools import web_search, scrape_url
 
 from dotenv import load_dotenv
 import os
-
+import streamlit as st
 
 load_dotenv()
 
@@ -17,7 +17,10 @@ load_dotenv()
 # LLM INITIALIZATION
 # =====================================================
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_API_KEY = (
+    os.getenv("GROQ_API_KEY")
+    or st.secrets.get("GROQ_API_KEY")
+)
 
 if not GROQ_API_KEY:
     raise ValueError(
